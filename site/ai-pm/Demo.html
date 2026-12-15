@@ -1,0 +1,61 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>任务恢复实验室 · 夏遂冬</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eff3f3;color:#183340;font:15px/1.65 "Microsoft YaHei",sans-serif}header,nav,.row,.buttons{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{background:#102f3d;color:white;padding:18px 5%;justify-content:space-between}header b{font-size:18px}header i{color:#73e4c3;font-style:normal}a{color:inherit;text-decoration:none}main{max-width:1080px;margin:30px auto;padding:0 20px}nav{background:#dfe9e9;border-radius:12px;padding:14px 18px;margin-bottom:25px}select,button{border:1px solid #c1d1d5;background:white;color:#173943;border-radius:8px;cursor:pointer;padding:10px 14px;font:inherit;font-size:14px}button:hover,select:hover{border-color:#108876}button.primary{background:#007565;color:white;border-color:#007565;font-weight:bold}button.primary:hover{background:#03584e}.grid{display:grid;grid-template-columns:1.75fr 1fr;gap:20px}article,aside{background:white;border:1px solid #d8e3e4;border-radius:16px;padding:26px}h1{font-size:26px;margin:6px 0 14px}h2{font-size:20px;margin:5px 0}h3{font-size:16px;margin:0 0 14px}p{margin:6px 0 16px}small,footer{color:#56717c;font-size:13px}.row{justify-content:space-between}.tag{color:#006a5e;letter-spacing:1px;font:bold 13px monospace}.step{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid #edf1f2}.step i{width:27px;height:27px;border-radius:50%;text-align:center;font-style:normal;background:#eaf0f1}.ok i{color:#007263;background:#d5f6eb}.warn i{color:#955913;background:#ffebc4}.on i{background:#197d79;color:white;animation:blink 1s infinite alternate}@keyframes blink{to{opacity:.5}}.panel{margin-top:21px;padding:18px;background:#fff5df;border-radius:12px}.panel.good{background:#e7f7f0}.panel.busy{background:#e9f2f6}dl{display:grid;grid-template-columns:1fr 1fr;font-size:14px;gap:10px}dd{margin:0;text-align:right;font-weight:bold}dt{color:#526974}hr{border:none;border-top:1px solid #dce7e9;margin:21px 0}ol{list-style:none;padding:0;max-height:255px;overflow:auto;font-size:13px}li{padding:6px 0}time{font:12px monospace;color:#647983;margin-right:8px}svg{width:100%;border-radius:10px}footer{margin:22px 0}#note{color:#007265}button:focus-visible{outline:3px solid #16b69a} @media(max-width:760px){.grid{grid-template-columns:1fr}article,aside{padding:18px}h1{font-size:21px}main{margin:15px auto;padding:0 12px}}
+.test nav,.test header,.test .tag,.test footer{display:none}.test main:before{content:"示例项目 · 模拟操作，不产生费用";color:#56717c} </style><header><b><i>◈</i>　DeepSeek Harness　 /　任务恢复</b><a href=Case.pdf>设计说明 ↗</a></header><main>
+<nav><b>演示设置</b><select id=sc aria-label=故障场景 onchange="reset()"><option>下载超时</option><option>回执未知</option><option>链接失效</option><option>连续下载失败</option><option>本地文件冲突</option></select><select id=mode aria-label=提示版本 onchange="reset()"><option>分阶段提示</option><option>普通提示</option></select><button onclick="start()">从头执行</button><button onclick="reset()">重置场景</button><button onclick="document.body.classList.toggle('test')">进入盲测</button></nav>
+<div class=row><span class=tag id=task></span><small>课程项目　 /　 image_generate</small></div><h1>为《山海地理》课程生成一张横版封面</h1>
+<div class=grid><article id=card aria-live=polite></article><aside id=info></aside></div><footer>夏遂冬　·　独立交互原型　 /　 所有任务、文件与费用均为本地模拟。不会调用模型、写入图片或产生费用。切换场景将清空本轮记录。</footer></main>
+<script>
+const $=s=>document.getElementById(s),cover='<svg viewBox="0 0 480 270" role="img" aria-label="山海地理示例封面"><rect width="480" height="270" fill="#c8e7de"/><circle cx="367" cy="88" r="49" fill="#ff9965"/><path fill="#84b8ae" d="M0 170L130 115 218 167 345 115 480 158V270H0"/><path fill="#348581" d="M0 201L105 154 258 204 425 128 480 165V270H0"/><path fill="#143f4f" d="M0 166L185 215 298 190 365 216 480 175V270H0"/><text x="32" y="62" fill="#133b49" font-size="32" font-weight="bold">山 海 地 理</text><text x="34" y="86" font-size="11" letter-spacing="3" fill="#24515d">FIELD NOTES / 01</text></svg>'
+let st,g,d,t,logs,id,scenario,known,alt,seq,history
+function log(x){logs.unshift('<li><time>+'+String(seq++).padStart(2,'0')+'</time>'+x+'</li>')}
+function go(s,msg){clearTimeout(t);st=s;if(msg)log(msg);draw()}
+function after(fn){t=setTimeout(fn,1150)}
+function init(){clearTimeout(t);scenario=$('sc').selectedIndex;g=1;d=0;known=false;alt=false;id=301;seq=0;logs=[];history='';log('已提交生成请求')}
+function start(){init();go('gen');after(fault)}
+function reset(){init();fault(true)}
+function fault(skip){if(scenario===1)return go('unknown','等待生成回执超时');known=true;log('收到产物引用 R301');d=1;go('down','开始下载');let end=()=>{if(scenario===2)go('expired','链接失效，无法刷新');else if(scenario===4)go('conflict','同名文件摘要不同');else go('failed','下载超时 · 未写入文件')};if(skip)end();else after(end)}
+function retry(){if(st==='down')return;d++;go('down','仅执行第 '+d+' 次下载');after(()=>scenario===3?go('failed','模拟网络仍不可用'):verify())}
+function verify(){go('check','下载完成，检查尺寸和文件完整性');after(()=>go('done','文件检查通过'))}
+function fresh(){history='T-'+id+' · '+(known?'已有生成回执':'结果未确认');id++;g++;known=false;scenario=0;go('gen','新建任务 T-'+id);after(()=>{known=true;log('收到新回执 R'+id);retry()})}
+function act(x){
+if(x==='retry')retry()
+else if(x==='stop')go('stop','已停止本地操作')
+else if(x==='query'){go('query','正在查询原请求');after(()=>go('unknown','暂未查到结果，可稍后再查'))}
+else if(x==='found'){known=true;go('ready','已查到原始产物，引用有效')}
+else if(x==='confirm')go('confirm')
+else if(x==='back')go('expired')
+else if(x==='new')fresh()
+else if(x==='save'){alt=true;retry()}
+else if(x==='accept')go('accepted','用户标记可用')
+else if(x==='feedback')go('feedback')
+else if(x==='return')go('done')
+else if(x==='send')go('sent','反馈已记录 · '+$('reason').value)
+}
+function draw(){
+let busy=['gen','down','query','check'].includes(st),done=['done','accepted','feedback','sent'].includes(st),plain=$('mode').selectedIndex===1&&!busy&&!done&&st!=='stop',file=alt?'cover-2.png':'cover.png'
+let data={
+gen:['正在生成图片','等待远端服务确认。','stop|停止等待'],
+down:['正在下载图片','使用已有回执，不会再次生成。','stop|停止下载'],
+check:['正在检查文件','验证图片格式、尺寸和完整性。'],
+failed:['图片已生成，下载超时','本地未保存。可以用原回执取回图片，不会再次生成。','retry|仅重试下载','stop|停止任务'],
+unknown:['尚未确认生成结果','请求已发出。再次生成可能重复计费，请先查询。','query|查询原请求','stop|退出等待','found|模拟回执到达'],
+query:['正在查询原请求','不会发起新的生成请求。','stop|停止查询'],
+ready:['已找到原图','原请求已完成，可以直接下载。','retry|下载原图'],
+expired:['原图链接已失效','未能刷新链接，本地没有可用文件。','confirm|重新生成','stop|结束任务'],
+confirm:['确认另建生成任务？','可能产生额外费用，新图可能与原图不同。将保留原任务记录。','back|取消','new|确认重新生成'],
+conflict:['发现同名文件','cover.png 内容不同。另存为 cover-2.png 将保留旧文件。','save|另存为新文件','stop|取消'],
+stop:['本地操作已停止','已发出的远端请求可能仍在执行。可通过顶部设置重新演示。'],
+done:['文件已保存，请检查内容','模拟位置　课程项目 / '+file+'　 ·　 1600 × 900','accept|标记可用','feedback|反馈问题'],
+feedback:['哪里需要调整？','<select id=reason aria-label=反馈原因><option>内容与要求不符</option><option>文字不清晰</option><option>构图不合适</option></select>','send|记录反馈','return|返回预览'],
+accepted:['已确认可用','本轮验收完成。可在右侧核对请求次数。'],
+sent:['已记录本轮反馈','未重新生成。反馈只保留在当前演示中。']
+}[st]
+if(plain)data=['任务失败','操作未完成，请稍后重试。','new|重试','stop|取消']
+$('task').textContent='TASK / T-'+id
+let step=(name,x,desc,n)=>'<div class="step '+x+'"><i>'+(x==='ok'?'✓':x==='warn'?'!':n)+'</i><div><b>'+name+'</b><br><small>'+desc+'</small></div></div>'
+$('card').innerHTML='<h3>执行进度</h3>'+(plain?'':step('生成图片',known?'ok':busy?'on':'warn',known?'已确认 · R'+id:'等待确认',1)+step('保存到本地',done||st==='check'?'ok':st==='down'?'on':known?'warn':'',done||st==='check'?file:st==='down'?'下载中':known?'尚未保存':'等待上一步',2)+step('检查文件',done?'ok':st==='check'?'on':'',done?'格式与尺寸通过':st==='check'?'检查中':'待检查',3))+'<div class="panel '+(done?'good':busy||st==='stop'?'busy':'')+'"><h2>'+data[0]+'</h2>'+(done?cover:'')+'<p>'+data[1]+'</p><div class=buttons>'+data.slice(2).map((v,i)=>{let [x,l]=v.split('|');return '<button data-action="'+x+'" class="'+(i?'':'primary')+'" onclick="act(this.dataset.action)">'+l+'</button>'}).join('')+'</div></div>'
+$('info').innerHTML=plain?'<h3>任务记录</h3>任务未完成。':'<h3>本轮操作记录</h3><dl><dt>生成请求</dt><dd>'+g+' 次</dd><dt>下载尝试</dt><dd>'+d+' 次</dd><dt>当前回执</dt><dd>'+(known?'R'+id:'未确认')+'</dd></dl>'+(history?'<small>原任务　'+history+'</small>':'')+'<hr><h3>事件序列</h3><ol>'+logs.join('')+'</ol><small>最新事件在上 · 编号表示发生顺序</small>'
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.body.classList.remove('test')})
+reset()
+</script></html>

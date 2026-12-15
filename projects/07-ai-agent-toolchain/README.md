@@ -6,6 +6,12 @@
 
 这个项目关注的不是「让模型多说几句话」，而是 Agent 运行时里最容易被忽略的三层：工具怎么接进来、界面怎么挂上去、出问题时怎么从日志和产物里定位。
 
+## 产品设计延伸 · 任务恢复
+
+[查看 PRD、竞品分析与二手研究](https://jianzhangaaw.github.io/projects/ai-pm/Case.pdf) · [操作交互原型](https://jianzhangaaw.github.io/projects/ai-pm/Demo.html)
+
+以图像生成成功但下载超时为例，设计分阶段恢复和结果验收。此为独立概念方案，未接入真实服务。
+
 ## 包含什么
 
 | 目录 | 内容 | 解决的问题 |

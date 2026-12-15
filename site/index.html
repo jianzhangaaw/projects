@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>夏遂冬 · 软件工程作品集</title>
-<meta name="description" content="6 个课程项目：全栈招聘平台、数据分析、机器学习、微信小程序">
+<title>夏遂冬 · AI 产品与软件工程作品集</title>
+<meta name="description" content="AI 产品案例、Agent 工具链、校招平台与机器学习项目">
 <meta name="theme-color" content="#2563eb">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <style>
@@ -170,6 +170,14 @@
     h1 { font-size: 28px; }
     .grid { grid-template-columns: 1fr; gap: 18px; }
   }
+  .pmcase{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:center;padding:28px;background:#103340;color:#fff;border-radius:18px;margin:28px 0}
+  .pmcase img{width:100%;display:block;border-radius:10px}
+  .pmcase h2{margin:10px 0;font-size:clamp(22px,3vw,30px);line-height:1.4}
+  .pmcase p{font-size:15px;color:#dce9eb;line-height:1.75;margin:10px 0}
+  .pmcase small,.pmcase a{color:#9df0d8}
+  .pmcase .try{display:inline-block;margin:8px 0 12px;padding:10px 15px;border-radius:8px;background:#94ead0;color:#103340;font-weight:bold}
+  .pmcase .refs{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+  @media(max-width:760px){.pmcase{grid-template-columns:1fr;padding:20px}}
 </style>
 </head>
 <body>
@@ -177,18 +185,27 @@
 
   <header>
     <h1>夏遂冬</h1>
-    <p class="sub">南昌大学 · 软件工程 · 2027 届 &nbsp;|&nbsp; 学号 8002124117</p>
+    <p class="sub">南昌大学 · 软件工程 · 2028 届 · AI 产品经理实习方向</p>
     <p class="lead">
-      6 个重新整理并逐个跑通的项目，覆盖全栈系统、数据分析、机器学习、微信小程序与前端，配有 README 说明。
+      从智能体工具接入到产品设计，关注用户如何理解 AI 的执行过程、判断结果并处理失败。
     </p>
     <nav>
-      <a class="primary" href="https://gitee.com/jianzhangaaw/project">Gitee 仓库 · 国内</a>
+      <a class="primary" href="ai-pm/index.html">AI 产品作品集</a>
+      <a href="https://gitee.com/jianzhangaaw/project">Gitee 仓库 · 国内</a>
       <a href="https://github.com/jianzhangaaw/projects">GitHub</a>
       <a href="#projects">项目列表</a>
     </nav>
   </header>
 
-  <h2 class="section">全部项目 · 6 个</h2>
+  <section class="pmcase" id="ai-product">
+    <div><small>精选案例　/　DeepSeek Harness</small>
+    <h2>下载失败，还要再生成一次吗？</h2>
+    <p>为图像插件设计分阶段恢复流程。通过 5 种模拟故障，演示如何找回原图、避免重复请求并确认结果。独立概念设计，调研基于公开研究。</p>
+    <a class="try" href="ai-pm/Demo.html">体验任务恢复原型 →</a>
+    <div class="refs"><a href="ai-pm/01-PRD.pdf">PRD</a><a href="ai-pm/02-Comparison.pdf">竞品分析</a><a href="ai-pm/03-Research.pdf">用户调研</a><a href="ai-pm/Case.pdf">完整 PDF</a></div></div>
+    <a href="ai-pm/index.html"><img src="ai-pm/preview.png" alt="任务卡显示图片已生成，下载超时，可仅重试下载"></a>
+  </section>
+  <h2 class="section">工程项目 · 7 个</h2>
 
   <main id="projects" class="grid">
 

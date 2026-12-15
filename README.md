@@ -1,6 +1,6 @@
-# 软件工程作品集
+# AI 产品与软件工程作品集
 
-南昌大学软件工程专业在读。这里是我从课程作业里挑出来、重新整理并逐个跑通过的项目，覆盖数据分析、机器学习、后端、移动端与前端。
+南昌大学软件工程专业在读。这里收录 AI 产品设计案例、智能体工具链和课程项目。
 
 **作者**：夏遂冬
 
@@ -15,6 +15,23 @@
 每个目录下的 README 都写了「怎么跑」。
 
 ---
+
+## AI 产品案例 · DeepSeek Harness 任务恢复
+
+图片已生成，保存却超时。用户如何判断能否直接下载，什么时候需要重新生成？
+
+[作品集首页](https://jianzhangaaw.github.io/projects/ai-pm/) · [交互原型](https://jianzhangaaw.github.io/projects/ai-pm/Demo.html) · [完整报告](site/ai-pm/Case.pdf)
+
+| 交付物 | 设计内容 |
+| --- | --- |
+| [PRD](site/ai-pm/01-PRD.pdf) | 任务状态、优先级、4 条验收用例、恢复成功率 |
+| [竞品分析](site/ai-pm/02-Comparison.pdf) | 基于文档比较 Claude Code、Codex CLI 和 DSH 图像插件 |
+| [用户调研](site/ai-pm/03-Research.pdf) | 两项公开研究与后续访谈计划，尚未开展一手访谈 |
+| [离线交互原型](site/ai-pm/index.html) | 下载后用浏览器打开，切换 5 种模拟异常和两版提示 |
+
+![下载超时与恢复入口](site/ai-pm/preview.png)
+
+本案例为项目 07 的独立产品方案，不代表已上线功能。原型不调用真实服务，不产生费用。
 
 ## 项目一览
 
