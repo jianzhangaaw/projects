@@ -171,7 +171,7 @@ def render(text, project_root, site_dir, project_dir):
     return body, copied
 
 
-EXPECTED_CARDS = 7
+EXPECTED_CARDS = 8
 
 
 def main():
