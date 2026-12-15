@@ -74,15 +74,33 @@ class FilePreviewServiceTest {
         Path docx = tempDir.resolve("resume.docx");
         Files.writeString(docx, "fake word file");
         Path argLog = tempDir.resolve("soffice-args.txt");
-        Path fakeSoffice = tempDir.resolve("fake-soffice.cmd");
-        Path cacheDir = tempDir.resolve("preview-cache");
-        Files.writeString(fakeSoffice, """
-                @echo off
-                echo %* > "__ARG_LOG__"
-                for /d %%D in ("__CACHE_DIR__\\word-preview-*") do echo fake pdf > "%%D\\resume.pdf"
-                exit /b 0
-                """.replace("__ARG_LOG__", argLog.toString())
-                .replace("__CACHE_DIR__", cacheDir.toString()));
+        boolean windows = java.io.File.separatorChar == '\\';
+        Path fakeSoffice = tempDir.resolve(windows ? "fake-soffice.cmd" : "fake-soffice.sh");
+        if (windows) {
+            Path cacheDir = tempDir.resolve("preview-cache");
+            Files.writeString(fakeSoffice, """
+                    @echo off
+                    echo %* > "__ARG_LOG__"
+                    for /d %%D in ("__CACHE_DIR__\\word-preview-*") do echo fake pdf > "%%D\\resume.pdf"
+                    exit /b 0
+                    """.replace("__ARG_LOG__", argLog.toString())
+                    .replace("__CACHE_DIR__", cacheDir.toString()));
+        } else {
+            Files.writeString(fakeSoffice, """
+                    #!/bin/sh
+                    set -eu
+                    echo "$@" > "$(dirname "$0")/soffice-args.txt"
+                    while [ "$#" -gt 1 ]; do
+                        if [ "$1" = "--outdir" ]; then
+                            echo "fake pdf" > "$2/resume.pdf"
+                            exit 0
+                        fi
+                        shift
+                    done
+                    exit 1
+                    """);
+            assertTrue(fakeSoffice.toFile().setExecutable(true, true));
+        }
         FileResource resource = fileResource("resume.docx", "docx", docx);
         FilePreviewProperties properties = properties(fakeSoffice.toString());
         FilePreviewService service = new FilePreviewService(properties, new DocumentConversionService(properties));
