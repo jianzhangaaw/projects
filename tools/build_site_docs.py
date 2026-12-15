@@ -30,9 +30,8 @@ import markdown
 GITEE = "https://gitee.com/jianzhangaaw/project"
 GITHUB = "https://github.com/jianzhangaaw/projects"
 
-CARD_RE = re.compile(r'<article class="card">(.*?)</article>', re.S)
-H3_RE = re.compile(r'<h3><span class="num">(\d+)</span>(.*?)</h3>', re.S)
-DOC_LINK_RE = re.compile(r'href="projects/([a-z0-9-]+)\.html"')
+CARD_RE = re.compile(r'<a class="entry"([^>]+)><small>(\d+)</small><strong>(.*?)</strong>', re.S)
+DOC_LINK_RE = re.compile(r'(?:data-doc|href)="projects/([a-z0-9-]+)\.html"')
 MD_IMG_RE = re.compile(r"!\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
 HTML_IMG_RE = re.compile(r"<img\b([^>]*?)\bsrc=\"([^\"]+)\"([^>]*?)>")
 MD_LINK_RE = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -46,7 +45,7 @@ TEMPLATE = """<!doctype html>
 <meta name="description" content="{title}：项目说明、截图与运行方式">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <style>
-  :root {{ --bg:#f6f7f9; --card:#fff; --ink:#16181d; --muted:#666c78; --line:#e6e8ec; --accent:#2563eb; --accent-soft:#eef3ff; }}
+  :root {{ --bg:#f6f7f9; --card:#fff; --ink:#16181d; --muted:#666c78; --line:#e6e8ec; --accent:#475f75; --accent-soft:#eef3ff; }}
   * {{ box-sizing:border-box; }}
   body {{ margin:0; background:var(--bg); color:var(--ink);
          font:16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
@@ -93,7 +92,7 @@ TEMPLATE = """<!doctype html>
 <body>
 <div class="wrap">
   <div class="top">
-    <a class="back" href="../index.html">← 返回作品集</a>
+    <a class="back" href="../archive.html">← 工程项目</a>
     <span class="src">源码：<a href="{gitee_dir}">Gitee</a> · <a href="{github_dir}">GitHub</a></span>
   </div>
   <main>
@@ -107,17 +106,13 @@ TEMPLATE = """<!doctype html>
 
 
 def read_cards(index_path):
-    """从 site/index.html 读出卡片顺序：编号、标题、项目目录。标题与链接只有一处来源。"""
-    text = io.open(index_path, encoding="utf-8").read()
+    """从项目列表读取编号、标题和详情页路径。"""
     cards = []
-    for block in CARD_RE.findall(text):
-        head = H3_RE.search(block)
-        link = DOC_LINK_RE.search(block)
-        if not head or not link:
-            continue
-        title = re.sub(r"<[^>]+>", "", head.group(2))
-        title = re.sub(r"\s+", " ", title).strip()
-        cards.append({"num": head.group(1), "title": title, "dir": link.group(1)})
+    for attrs, num, title in CARD_RE.findall(index_path.read_text(encoding="utf-8")):
+        link = DOC_LINK_RE.search(attrs)
+        if not link:
+            raise ValueError(f"缺少项目详情页路径: {num}")
+        cards.append({"num": num, "title": html.unescape(title.strip()), "dir": link.group(1)})
     return cards
 
 
@@ -182,13 +177,13 @@ def main():
 
     root = Path(args.root).resolve()
     site_dir = Path(args.site).resolve() if args.site else root / "site"
-    index_path = site_dir / "index.html"
+    index_path = site_dir / "archive.html"
     if not index_path.is_file():
         raise SystemExit(f"找不到 {index_path}")
 
     cards = read_cards(index_path)
     if len(cards) != EXPECTED_CARDS:
-        raise SystemExit(f"site/index.html 里解析出 {len(cards)} 张卡片，期望 {EXPECTED_CARDS} 张")
+        raise SystemExit(f"site/archive.html 里解析出 {len(cards)} 张卡片，期望 {EXPECTED_CARDS} 张")
 
     out_dir = site_dir / "projects"
     out_dir.mkdir(parents=True, exist_ok=True)
