@@ -12,6 +12,8 @@
 
 站内的项目详情页在部署时由 `tools/build_site_docs.py` 从各项目 README 生成，点卡片直接看说明与截图，不跳转任何代码托管站。
 
+三份 AI 产品文档页的验收工具、依赖与用法见 [`tools/site_checks/README.md`](tools/site_checks/README.md)。
+
 每个目录下的 README 都写了「怎么跑」。
 
 ---

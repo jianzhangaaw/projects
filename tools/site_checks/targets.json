@@ -1,0 +1,53 @@
+{
+  "site_base": "https://jianzhangaaw.github.io/projects/",
+  "viewports": [
+    { "key": "1440", "width": 1440, "height": 1000, "mobile": false, "screenshot": true },
+    { "key": "1024", "width": 1024, "height": 900, "mobile": false, "screenshot": true },
+    { "key": "768", "width": 768, "height": 1024, "mobile": true, "screenshot": true },
+    { "key": "390", "width": 390, "height": 844, "mobile": true, "screenshot": true },
+    { "key": "360", "width": 360, "height": 740, "mobile": true, "screenshot": false },
+    { "key": "320", "width": 320, "height": 700, "mobile": true, "screenshot": false }
+  ],
+  "docs": [
+    {
+      "key": "prd",
+      "html": "ai-pm/01-PRD.html",
+      "pdf": "ai-pm/01-PRD.pdf",
+      "h1": "任务超时后，先找结果再重试",
+      "sections": 6,
+      "toc_items": 6,
+      "table_rows": [6, 5, 4],
+      "rewrites": []
+    },
+    {
+      "key": "cmp",
+      "html": "ai-pm/02-Comparison.html",
+      "pdf": "ai-pm/02-Comparison.pdf",
+      "h1": "重新开始之前，用户能保留什么？",
+      "sections": 6,
+      "toc_items": 6,
+      "table_rows": [4, 3, 3],
+      "rewrites": [
+        ["三个容易混淆的动作", "容易混淆的动作"],
+        ["该判断需用下一页的任务走查验证。", "该判断需用后文的同题走查验证。"],
+        ["同题走查 · 可复测，尚未实测", "同题走查 可复测，尚未实测"]
+      ]
+    },
+    {
+      "key": "res",
+      "html": "ai-pm/03-Research.html",
+      "pdf": "ai-pm/03-Research.pdf",
+      "h1": "学生如何判断 AI 的结果能不能用？",
+      "sections": 6,
+      "toc_items": 6,
+      "table_rows": [3, 5],
+      "rewrites": []
+    }
+  ],
+  "extra_pages": [
+    { "key": "index", "html": "ai-pm/index.html", "viewports": ["1440", "390"] }
+  ],
+  "index_page": "ai-pm/index.html",
+  "project_detail": "projects/08-agent-recovery.html",
+  "shared_assets": ["ai-pm/docs.css", "ai-pm/docs.js"]
+}
