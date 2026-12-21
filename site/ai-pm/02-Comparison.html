@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>竞品分析 · Agent 任务恢复设计 · 夏遂冬</title>
+<meta name="description" content="重新开始之前，用户能保留什么？比较 Claude Code、Codex CLI 与 DSH 图像插件的恢复入口、可见证据与可控边界，并据此选择按阶段恢复的设计方案。">
+<meta name="theme-color" content="#f8f9fa">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#doc">跳到正文</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../index.html">　夏遂冬　/　作品集</a>
+    <nav class="links" aria-label="主导航">
+      <a href="../archive.html">工程项目</a>
+      <a href="index.html" aria-current="page">产品案例</a>
+      <a href="Demo.html">交互原型</a>
+    </nav>
+  </header>
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">产品案例</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>Agent 任务恢复设计</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">竞品分析</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><a href="index.html">08　/　DEEPSEEK HARNESS</a><span class="sep" aria-hidden="true">·</span><span>02　/　BENCHMARK</span></p>
+      <h1><span class="h1-part">重新开始之前，</span><span class="h1-part">用户能保留什么？</span></h1>
+      <p class="dek">Claude Code / Codex CLI / DeepSeek Harness　·　<span class="nw">概念方案 2026.12</span></p>
+      <p class="lede">同一类中断有三种恢复对象：会话、代码和远端产物。把它们都叫作“重试”，容易让用户误判操作范围。</p>
+      <div class="actions">
+        <a class="btn" href="#doc">阅读全文 <span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="download" href="02-Comparison.pdf" target="_blank" rel="noopener">下载 PDF 原件 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <aside class="brief" aria-labelledby="brief-title">
+      <div class="brief-top">
+        <h2 class="brief-title" id="brief-title">三种恢复对象</h2>
+        <span class="brief-tag">速览</span>
+      </div>
+      <ol class="objects">
+        <li><b>会话</b><span>重开已有会话，延续上下文</span></li>
+        <li><b>代码</b><span>回到先前的文件状态</span></li>
+        <li><b>远端产物</b><span>引用有有效期，保存成功后才可用</span></li>
+      </ol>
+      <p class="brief-note">比较交互机制，不测模型能力、耗时或成功率。</p>
+    </aside>
+  </header>
+
+  <div class="doc">
+    <nav class="toc" aria-label="本文目录">
+      <h2 class="toc-title">本文目录</h2>
+      <ol>
+        <li><a href="#method"><span class="toc-no" aria-hidden="true">01</span>比较方法</a></li>
+        <li><a href="#confusion"><span class="toc-no" aria-hidden="true">02</span>容易混淆的动作</a></li>
+        <li><a href="#judgment"><span class="toc-no" aria-hidden="true">03</span>产品判断</a></li>
+        <li><a href="#options"><span class="toc-no" aria-hidden="true">04</span>为什么选择这个方案</a></li>
+        <li><a href="#walkthrough"><span class="toc-no" aria-hidden="true">05</span>同题走查</a></li>
+        <li><a href="#details"><span class="toc-no" aria-hidden="true">06</span>落到界面上的三个细节</a></li>
+      </ol>
+    </nav>
+
+    <article class="paper" id="doc">
+      <section class="sec" id="method" aria-labelledby="method-title">
+        <h3 id="method-title"><span class="no" aria-hidden="true">01</span>比较方法</h3>
+        <p>按“中断后回来 → 判断发生了什么 → 选择下一步 → 验证结果”走查公开说明与本机插件文档。比较交互机制，不测模型能力、耗时或成功率。未记录的能力一律视为未知。</p>
+        <table class="tbl matrix">
+          <caption class="skip">Claude Code、Codex CLI 与 DSH 图像插件的恢复机制比较</caption>
+          <colgroup><col style="width:15%"><col style="width:28.5%"><col style="width:28.5%"><col style="width:28%"></colgroup>
+          <thead>
+            <tr><th scope="col">观察点</th><th scope="col">Claude Code</th><th scope="col">Codex CLI</th><th scope="col">DSH 图像插件</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-key" data-label="观察点">恢复入口</td>
+              <td data-label="Claude Code"><code>/rewind</code> 选择历史节点，可恢复代码、对话或两者</td>
+              <td data-label="Codex CLI"><code>codex resume</code> 重开已有会话，延续上下文</td>
+              <td data-label="DSH 图像插件">文档描述生成与下载，未说明中断后的恢复入口</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="观察点">可见证据</td>
+              <td data-label="Claude Code">按提示轮次建立检查点，可回到先前的文件状态</td>
+              <td data-label="Codex CLI">查看命令及差异，可对未提交改动单独发起审查</td>
+              <td data-label="DSH 图像插件">成功后返回本地路径，可读取图片检查效果</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="观察点">可控边界</td>
+              <td data-label="Claude Code">仅由 <code>Bash</code> 改动且未被追踪的文件不在恢复范围</td>
+              <td data-label="Codex CLI">恢复聊天不等于撤销操作。代码审查报告问题，不直接修改工作区</td>
+              <td data-label="DSH 图像插件">远端引用有有效期，路径只有保存成功后才可用</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="观察点">适配本场景</td>
+              <td data-label="Claude Code">借鉴按对象分开操作，让回退范围显式可见</td>
+              <td data-label="Codex CLI">借鉴先看执行证据再决定是否继续</td>
+              <td data-label="DSH 图像插件">在生成和本地保存之间增加可恢复节点</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="confusion" aria-labelledby="confusion-title">
+        <h3 id="confusion-title"><span class="no" aria-hidden="true">02</span>容易混淆的动作</h3>
+        <div class="cards">
+          <div class="card">
+            <h4>恢复会话 <span class="neq">≠</span> 恢复执行</h4>
+            <p>用户找回了聊天内容，仍需检查远端请求的状态。再次发送提示可能创建第二份产物。</p>
+          </div>
+          <div class="card">
+            <h4>撤销文件 <span class="neq">≠</span> 撤销远端请求</h4>
+            <p>本地目录回到旧状态，无法据此判断外部服务是否处理了原任务。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="judgment" aria-labelledby="judgment-title">
+        <h3 id="judgment-title"><span class="no" aria-hidden="true">03</span>产品判断</h3>
+        <p>优先让用户看见哪些步骤已经产生结果。对学生而言，“第 2 步失败，图片已生成”比一个通用错误码更容易指向下一步。该判断需用后文的同题走查验证。</p>
+      </section>
+
+      <div class="chapter">
+        <p class="chapter-tag">PART 02</p>
+        <h2>把竞品机制转成可验证的设计</h2>
+        <p class="chapter-dek">决策记录 / 同题走查脚本</p>
+        <div class="callout">
+          <p>首版选择按阶段恢复。保留已生成的结果，用清晰的动作名称代替统一的“再试一次”。</p>
+        </div>
+      </div>
+
+      <section class="sec" id="options" aria-labelledby="options-title">
+        <h3 id="options-title"><span class="no" aria-hidden="true">04</span>为什么选择这个方案</h3>
+        <table class="tbl">
+          <caption class="skip">备选方案的收益、风险与决策</caption>
+          <colgroup><col style="width:19%"><col style="width:29%"><col style="width:52%"></colgroup>
+          <thead>
+            <tr><th scope="col">备选方案</th><th scope="col">收益</th><th scope="col">风险与决策</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-key" data-label="备选方案">重发整条提示</td>
+              <td data-label="收益">工程成本低，适用面广</td>
+              <td data-label="风险与决策">生成内容可能改变，也可能再次计费。仅在旧结果失效、用户确认后开放</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="备选方案">恢复到历史节点</td>
+              <td data-label="收益">适合探索多个代码版本</td>
+              <td data-label="风险与决策">需要维护快照，无法直接找回远端图片。暂缓工作区级回退</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="备选方案">凭回执恢复下载</td>
+              <td data-label="收益">用户能看到保留了什么，操作范围小</td>
+              <td data-label="风险与决策">依赖有效引用和服务端状态。先在单图下载中验证</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="walkthrough" aria-labelledby="walkthrough-title">
+        <h3 id="walkthrough-title"><span class="no" aria-hidden="true">05</span>同题走查<span class="status">可复测，尚未实测</span></h3>
+        <p>准备一个本地示例项目与模拟服务，固定请求为“生成一张课程封面并保存”。使用相同的示例文件与故障时间点。若某工具无法接入模拟服务，记录为不适用，不计为失败。</p>
+        <table class="tbl">
+          <caption class="skip">同题走查的注入条件、观察动作与记录证据</caption>
+          <colgroup><col style="width:23%"><col style="width:36%"><col style="width:41%"></colgroup>
+          <thead>
+            <tr><th scope="col">注入条件</th><th scope="col">观察动作</th><th scope="col">记录证据</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-key" data-label="注入条件">生成成功后断开下载</td>
+              <td data-label="观察动作">让参与者尝试找回原图，不提示按钮位置</td>
+              <td data-label="记录证据">首次选择、生成请求数、文件摘要是否与原图一致</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="注入条件">提交后未收到回执</td>
+              <td data-label="观察动作">让参与者说出哪些步骤已确定完成</td>
+              <td data-label="记录证据">有无误判、是否盲目重发、能否找到原请求</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="注入条件">本地已有同名文件</td>
+              <td data-label="观察动作">要求保留旧文件并完成新任务</td>
+              <td data-label="记录证据">是否提示冲突、旧文件是否完好、最终路径</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="details" aria-labelledby="details-title">
+        <h3 id="details-title"><span class="no" aria-hidden="true">06</span>落到界面上的三个细节</h3>
+        <ol class="details">
+          <li class="detail">
+            <span class="detail-no" aria-hidden="true">01</span>
+            <h4>状态标题</h4>
+            <p>先写“图片已生成，下载超时”，再展示技术日志。</p>
+          </li>
+          <li class="detail">
+            <span class="detail-no" aria-hidden="true">02</span>
+            <h4>操作名称</h4>
+            <p>按钮区分“查询原请求”“仅重试下载”和“重新生成”。</p>
+          </li>
+          <li class="detail">
+            <span class="detail-no" aria-hidden="true">03</span>
+            <h4>完成凭据</h4>
+            <p>展示预览、文件位置和检查结果，保留用户判断入口。</p>
+          </li>
+        </ol>
+      </section>
+
+      <div class="backmatter">
+        <p class="backmatter-title">资料与说明</p>
+        <dl class="credit">
+          <div>
+            <dt>资料依据</dt>
+            <dd><a href="https://code.claude.com/docs/en/checkpointing" target="_blank" rel="noopener noreferrer">Anthropic · Checkpointing</a><span class="divider" aria-hidden="true">/</span><a href="https://developers.openai.com/codex/cli/features/" target="_blank" rel="noopener noreferrer">OpenAI · Codex CLI features</a></dd>
+          </div>
+          <div>
+            <dt>项目材料</dt>
+            <dd>本机 <code>dsh-image-tools / README.md</code>，工具说明与保存流程。仅比较该插件，未推断整个 DSH 的能力。案例方案为独立设计。</dd>
+          </div>
+        </dl>
+      </div>
+
+      <footer class="paper-foot">
+        <span>夏遂冬　/　AI 产品设计作品集　·　概念方案　·　2026.12</span>
+        <a href="02-Comparison.pdf" target="_blank" rel="noopener">PDF 原件 <span aria-hidden="true">↗</span></a>
+      </footer>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="文档导航">
+    <a href="01-PRD.html">
+      <small><span aria-hidden="true">←</span> 上一篇 · 01</small>
+      <strong>产品需求文档</strong>
+    </a>
+    <a href="03-Research.html">
+      <small>下一篇 · 03</small>
+      <strong>用户调研<span class="arr" aria-hidden="true">→</span></strong>
+    </a>
+  </nav>
+
+  <footer class="site-foot">
+    <p><a href="../projects/08-agent-recovery.html">项目说明 ↗</a>　/　个人概念设计　/　原型使用模拟数据，调研基于公开研究，尚未开展一手访谈。</p>
+    <p><a class="top" href="#top">回到顶部 ↑</a></p>
+  </footer>
+</div>
+</body>
+</html>

@@ -24,9 +24,9 @@
 
 | 交付物 | 设计内容 |
 | --- | --- |
-| [PRD](site/ai-pm/01-PRD.pdf) | 任务状态、优先级、4 条验收用例、恢复成功率 |
-| [竞品分析](site/ai-pm/02-Comparison.pdf) | 基于文档比较 Claude Code、Codex CLI 和 DSH 图像插件 |
-| [用户调研](site/ai-pm/03-Research.pdf) | 两项公开研究与后续访谈计划，尚未开展一手访谈 |
+| [PRD](site/ai-pm/01-PRD.html) | 任务状态、优先级、4 条验收用例、恢复成功率 |
+| [竞品分析](site/ai-pm/02-Comparison.html) | 基于文档比较 Claude Code、Codex CLI 和 DSH 图像插件 |
+| [用户调研](site/ai-pm/03-Research.html) | 两项公开研究与后续访谈计划，尚未开展一手访谈 |
 | [离线交互原型](site/ai-pm/index.html) | 下载后用浏览器打开，切换 5 种模拟异常和两版提示 |
 
 ![下载超时与恢复入口](site/ai-pm/preview.png)

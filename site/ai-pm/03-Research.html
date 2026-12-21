@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>用户调研 · Agent 任务恢复设计 · 夏遂冬</title>
+<meta name="description" content="学生如何判断 AI 的结果能不能用？基于两项公开研究提炼设计假设，并给出面向 8 名大学生的 25 分钟可用性测试计划。本报告尚未开展一手访谈。">
+<meta name="theme-color" content="#f8f9fa">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#doc">跳到正文</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../index.html">　夏遂冬　/　作品集</a>
+    <nav class="links" aria-label="主导航">
+      <a href="../archive.html">工程项目</a>
+      <a href="index.html" aria-current="page">产品案例</a>
+      <a href="Demo.html">交互原型</a>
+    </nav>
+  </header>
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">产品案例</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>Agent 任务恢复设计</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">用户调研</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><a href="index.html">08　/　DEEPSEEK HARNESS</a><span class="sep" aria-hidden="true">·</span><span>03　/　RESEARCH</span></p>
+      <h1><span class="h1-part">学生如何判断</span> <span class="h1-part">AI 的结果能不能用？</span></h1>
+      <p class="dek">大学生使用 AI 编程工具 / 二手研究　·　<span class="nw">概念方案 2026.12</span></p>
+      <p class="lede">学生会向 AI 寻求解释和调试帮助。即使任务完成，也可能高估自己的理解程度。因此，值得验证的是学生能否说清任务做到了哪一步，以及下一步会发生什么。</p>
+      <div class="actions">
+        <a class="btn" href="#doc">阅读全文 <span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="download" href="03-Research.pdf" target="_blank" rel="noopener">下载 PDF 原件 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <aside class="brief" aria-labelledby="brief-title">
+      <div class="brief-top">
+        <h2 class="brief-title" id="brief-title">证据与进度</h2>
+        <span class="brief-tag">速览</span>
+      </div>
+      <ul class="figures">
+        <li><strong>2<small>项</small></strong><span>公开研究</span></li>
+        <li><strong>210<small>人</small></strong><span>课程问卷样本</span></li>
+        <li><strong>20 / 21<small>人</small></strong><span>新手完成任务</span></li>
+        <li><strong>0<small>场</small></strong><span>一手访谈（尚未开展）</span></li>
+      </ul>
+      <p class="brief-note">下一步：招募 8 名大学生，进行 25 分钟主持测试。</p>
+    </aside>
+  </header>
+
+  <div class="doc">
+    <nav class="toc" aria-label="本文目录">
+      <h2 class="toc-title">本文目录</h2>
+      <ol>
+        <li><a href="#research-method"><span class="toc-no" aria-hidden="true">01</span>研究问题与方法</a></li>
+        <li><a href="#hypothesis"><span class="toc-no" aria-hidden="true">02</span>从证据到设计假设</a></li>
+        <li><a href="#limits"><span class="toc-no" aria-hidden="true">03</span>结论适用到哪里</a></li>
+        <li><a href="#recruit"><span class="toc-no" aria-hidden="true">04</span>招募与分组</a></li>
+        <li><a href="#script"><span class="toc-no" aria-hidden="true">05</span>主持脚本</a></li>
+        <li><a href="#rules"><span class="toc-no" aria-hidden="true">06</span>记录和决策规则</a></li>
+      </ol>
+    </nav>
+
+    <article class="paper" id="doc">
+      <section class="sec" id="research-method" aria-labelledby="research-method-title">
+        <h3 id="research-method-title"><span class="no" aria-hidden="true">01</span>研究问题与方法</h3>
+        <p>面向使用 AI 辅助课程项目的大学生，从两项编程教育研究提取使用目的、判断偏差和学习差异，再映射到 Agent 中断场景。采用目的性选取，不合并样本。本报告没有开展一手访谈。</p>
+        <div class="stats">
+          <div class="stat">
+            <p class="stat-num">210<span class="unit">人</span></p>
+            <h4>大学一年级面向对象编程课 <a class="ref" href="#ref-1" aria-label="参考文献 1">[1]</a></h4>
+            <p>问卷显示，学生使用生成式 AI 寻求解释和调试的频率显著高于生成代码。不同使用群体的考核表现未见显著差异。</p>
+          </div>
+          <div class="stat">
+            <p class="stat-num">20 / 21<span class="unit">人</span></p>
+            <h4>编程新手任务研究 <a class="ref" href="#ref-2" aria-label="参考文献 2">[2]</a></h4>
+            <p>21 名学生中有 20 人完成题目。遇到困难的学生中，有人高估自身表现，完成任务后仍可能存在理解偏差。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="hypothesis" aria-labelledby="hypothesis-title">
+        <h3 id="hypothesis-title"><span class="no" aria-hidden="true">02</span>从证据到设计假设</h3>
+        <table class="tbl">
+          <caption class="skip">从已观察现象到待验证需求与可测试的界面变化</caption>
+          <colgroup><col style="width:29%"><col style="width:33%"><col style="width:38%"></colgroup>
+          <thead>
+            <tr><th scope="col">已观察现象</th><th scope="col">待验证的需求</th><th scope="col">可测试的界面变化</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-key" data-label="已观察现象">学生经常寻求调试帮助 <a class="ref" href="#ref-1" aria-label="参考文献 1">[1]</a></td>
+              <td data-label="待验证的需求">出错时先想知道问题发生在哪一步</td>
+              <td data-label="可测试的界面变化">把失败阶段和下一步放在技术日志之前</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="已观察现象">完成任务不保证理解 <a class="ref" href="#ref-2" aria-label="参考文献 2">[2]</a></td>
+              <td data-label="待验证的需求">看到完成提示后，可能忽视检查产物</td>
+              <td data-label="可测试的界面变化">分开显示“文件可打开”和“内容符合要求”</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="已观察现象">不同使用群体的理解和信任有差异 <a class="ref" href="#ref-1" aria-label="参考文献 1">[1]</a></td>
+              <td data-label="待验证的需求">新手需要解释，熟练用户更想快速查看证据</td>
+              <td data-label="可测试的界面变化">首屏给出简短解释，按需展开回执和尝试次数</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="limits" aria-labelledby="limits-title">
+        <h3 id="limits-title"><span class="no" aria-hidden="true">03</span>结论适用到哪里</h3>
+        <div class="callout quiet">
+          <p>两项研究未直接测量 DSH 的使用体验，也没有证明重复计费是中国大学生的普遍痛点。选择图像下载作为案例，依据是本机插件存在分阶段操作。是否高频、是否值得优先投入，还需要本地观察与运行数据。</p>
+        </div>
+      </section>
+
+      <div class="chapter">
+        <p class="chapter-tag">PART 02</p>
+        <h2>下一步怎样证伪这些判断？</h2>
+        <p class="chapter-dek">一手研究方案 / 可直接主持的 25 分钟测试</p>
+        <div class="callout">
+          <p>先让参与者回忆真实经历，再操作模拟任务。如果参与者从未遇到相似问题，或原有方式已经足够好，也要记录下来。</p>
+        </div>
+      </div>
+
+      <section class="sec" id="recruit" aria-labelledby="recruit-title">
+        <h3 id="recruit-title"><span class="no" aria-hidden="true">04</span>招募与分组</h3>
+        <p>计划招募 8 名近一个月用过 AI 编程工具的在校大学生，其中 4 名刚接触编程、4 名有完整项目经验。每组各半先看普通失败提示或分阶段提示，使用两组等价任务交换顺序。仅用于发现问题，不做总体比例推断。</p>
+      </section>
+
+      <section class="sec" id="script" aria-labelledby="script-title">
+        <h3 id="script-title"><span class="no" aria-hidden="true">05</span>主持脚本</h3>
+        <table class="tbl">
+          <caption class="skip">25 分钟主持脚本：时间、主持人提问与任务、需记录的行为</caption>
+          <colgroup><col style="width:14%"><col style="width:46%"><col style="width:40%"></colgroup>
+          <thead>
+            <tr><th scope="col">时间</th><th scope="col">主持人提问与任务</th><th scope="col">需记录的行为</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="cell-key" data-label="时间">0–3 分钟</td>
+              <td data-label="主持人提问与任务">说明测试对象是界面，随时可退出。询问是否同意匿名笔记</td>
+              <td data-label="需记录的行为">不同意记录则停止。只用示例项目，不收集账号或作业</td>
+            </tr>
+            <tr>
+              <td class="cell-key" data-label="时间">3–9 分钟</td>
+              <td data-label="主持人提问与任务">上次用 AI 做课程项目是什么时候？从发出请求到你确认完成，发生了什么？</td>
+              <td data-label="需记录的行为">实际场景、使用工具、判断依据、是否遇到失败及替代做法</td>
+            </tr>
+            <tr>
+              <td class="cell-key" data-label="时间">9–16 分钟</td>
+              <td data-label="主持人提问与任务">现在请设法拿到刚才生成的这张图。点击前说说你预计会发生什么。</td>
+              <td data-label="需记录的行为">首次点击、是否误触重新生成、完成时间、所看证据</td>
+            </tr>
+            <tr>
+              <td class="cell-key" data-label="时间">16–21 分钟</td>
+              <td data-label="主持人提问与任务">换成没有回执的任务。现在你确定什么？不确定什么？接下来会怎么做？</td>
+              <td data-label="需记录的行为">能否识别状态未知，是否主动查询，有无直接重发</td>
+            </tr>
+            <tr>
+              <td class="cell-key" data-label="时间">21–25 分钟</td>
+              <td data-label="主持人提问与任务">你怎样向队友证明结果可用？如果只能保留一条信息，会选哪一条？</td>
+              <td data-label="需记录的行为">是否检查预览、文件位置或内容，记录反例</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="rules" aria-labelledby="rules-title">
+        <h3 id="rules-title"><span class="no" aria-hidden="true">06</span>记录和决策规则</h3>
+        <p>逐人记录编号、经验组、展示顺序、首个动作、解释原话、完成秒数、生成次数、是否检查文件及观察者备注。把原话与研究员解释分列。原始匿名记录保留 30 天后删除。</p>
+        <div class="cards">
+          <div class="card">
+            <h4>继续试点的门槛</h4>
+            <p>预设至少 6 人能独立取回原图并解释操作范围，且无人因误解而新增生成。达标后仍需线上验证。</p>
+          </div>
+          <div class="card">
+            <h4>何时改变方向</h4>
+            <p>若两版表现相近，优先做低成本提示。若多数人更关心找不到文件，则改测保存位置和可见性。</p>
+          </div>
+        </div>
+        <p class="footnote">上述人数与门槛为研究计划，未产生参与者数据。配套原型提供普通提示与阶段提示切换，测试时由主持人设置场景。</p>
+      </section>
+
+      <div class="backmatter">
+        <p class="backmatter-title">参考文献</p>
+        <ol class="ref-list">
+          <li id="ref-1"><span class="ref-no" aria-hidden="true">[1]</span>Marina Lepp · <a href="https://arxiv.org/abs/2607.24755" target="_blank" rel="noopener noreferrer">Patterns of Learner-AI Interaction and Academic Performance in an Object-Oriented Programming Course</a><span class="nw">，预印本。</span></li>
+          <li id="ref-2"><span class="ref-no" aria-hidden="true">[2]</span>Prather 等 · <a href="https://acris.aalto.fi/ws/portalfiles/portal/160336106/SCI_Prather_etal_ICER_2024.pdf" target="_blank" rel="noopener noreferrer">The Widening Gap: The Benefits and Harms of Generative AI for Novice Programmers</a>，ICER 2024。</li>
+        </ol>
+      </div>
+
+      <footer class="paper-foot">
+        <span>夏遂冬　/　AI 产品设计作品集　·　概念方案　·　2026.12</span>
+        <a href="03-Research.pdf" target="_blank" rel="noopener">PDF 原件 <span aria-hidden="true">↗</span></a>
+      </footer>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="文档导航">
+    <a href="01-PRD.html">
+      <small><span aria-hidden="true">←</span> 上一篇 · 01</small>
+      <strong>产品需求文档</strong>
+    </a>
+    <a href="Demo.html">
+      <small>继续体验 · 交互原型</small>
+      <strong>任务恢复实验室<span class="arr" aria-hidden="true">→</span></strong>
+    </a>
+  </nav>
+
+  <footer class="site-foot">
+    <p><a href="../projects/08-agent-recovery.html">项目说明 ↗</a>　/　个人概念设计　/　原型使用模拟数据，调研基于公开研究，尚未开展一手访谈。</p>
+    <p><a class="top" href="#top">回到顶部 ↑</a></p>
+  </footer>
+</div>
+</body>
+</html>

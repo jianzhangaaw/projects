@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>产品需求文档 · Agent 任务恢复设计 · 夏遂冬</title>
+<meta name="description" content="任务超时后，先找结果再重试。DeepSeek Harness 图像工具的产品需求文档：场景与范围、优先级、恢复路径、状态与操作契约、验收用例与度量。">
+<meta name="theme-color" content="#f8f9fa">
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="stylesheet" href="docs.css">
+<script src="docs.js" defer></script>
+</head>
+<body id="top">
+<a class="skip" href="#doc">跳到正文</a>
+<div class="wrap">
+  <header class="bar">
+    <a class="brand" href="../index.html">　夏遂冬　/　作品集</a>
+    <nav class="links" aria-label="主导航">
+      <a href="../archive.html">工程项目</a>
+      <a href="index.html" aria-current="page">产品案例</a>
+      <a href="Demo.html">交互原型</a>
+    </nav>
+  </header>
+
+  <nav class="crumbs" aria-label="面包屑">
+    <a href="index.html">产品案例</a>
+    <span class="sep" aria-hidden="true">/</span>
+    <span>Agent 任务恢复设计</span>
+    <span class="sep" aria-hidden="true">/</span>
+    <span aria-current="page">产品需求文档</span>
+  </nav>
+
+  <header class="hero">
+    <div class="hero-copy">
+      <p class="eyebrow"><a href="index.html">08　/　DEEPSEEK HARNESS</a><span class="sep" aria-hidden="true">·</span><span>01　/　PRD</span></p>
+      <h1><span class="h1-part">任务超时后，</span><span class="h1-part">先找结果再重试</span></h1>
+      <p class="dek">DeepSeek Harness / 图像工具 · 桌面端　·　<span class="nw">概念方案 2026.12</span></p>
+      <p class="lede">学生给课程项目生成封面时，进度停在“下载中”。他最想知道的是图片有没有生成、保存在何处，以及再点一次会不会重新计费。</p>
+      <div class="actions">
+        <a class="btn" href="#doc">阅读全文 <span class="arrow" aria-hidden="true">↓</span></a>
+        <a class="download" href="01-PRD.pdf" target="_blank" rel="noopener">下载 PDF 原件 <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+    <aside class="brief" aria-labelledby="brief-title">
+      <div class="brief-top">
+        <h2 class="brief-title" id="brief-title">第一版速览</h2>
+        <span class="brief-tag">速览</span>
+      </div>
+      <ul class="figures">
+        <li><strong>4<small>条</small></strong><span>P0 用户故事</span></li>
+        <li><strong>1<small>条</small></strong><span>P1 用户故事</span></li>
+        <li><strong>5<small>条</small></strong><span>状态与操作契约</span></li>
+        <li><strong>4<small>条</small></strong><span>可复现的验收用例</span></li>
+      </ul>
+      <p class="brief-note">首版只处理单张图片，先保证单个任务能恢复。</p>
+    </aside>
+  </header>
+
+  <div class="doc">
+    <nav class="toc" aria-label="本文目录">
+      <h2 class="toc-title">本文目录</h2>
+      <ol>
+        <li><a href="#scope"><span class="toc-no" aria-hidden="true">01</span>场景与范围</a></li>
+        <li><a href="#priorities"><span class="toc-no" aria-hidden="true">02</span>优先级与用户故事</a></li>
+        <li><a href="#recovery-path"><span class="toc-no" aria-hidden="true">03</span>一次恢复的最短路径</a></li>
+        <li><a href="#contract"><span class="toc-no" aria-hidden="true">04</span>状态与操作契约</a></li>
+        <li><a href="#acceptance"><span class="toc-no" aria-hidden="true">05</span>可复现的验收用例</a></li>
+        <li><a href="#rollout"><span class="toc-no" aria-hidden="true">06</span>试运行与暂停条件</a></li>
+      </ol>
+    </nav>
+
+    <article class="paper" id="doc">
+      <section class="sec" id="scope" aria-labelledby="scope-title">
+        <h3 id="scope-title"><span class="no" aria-hidden="true">01</span>场景与范围</h3>
+        <p>本机插件说明显示，<code>image_generate</code> 会生成图片，下载到本地并返回路径，远端链接有效期有限。生成和保存是两个阶段。若只显示“任务失败”，用户很难判断应该重做哪一步。</p>
+        <div class="cards">
+          <div class="card">
+            <h4>目标用户</h4>
+            <p>用 Agent 做课程项目的学生。希望从一次失败中继续工作，并能解释产物来源。</p>
+          </div>
+          <div class="card">
+            <h4>首版目标</h4>
+            <p>只处理单张图片。让用户知道已完成哪一步，在不重复生成的前提下完成保存和检查。</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="sec" id="priorities" aria-labelledby="priorities-title">
+        <h3 id="priorities-title"><span class="no" aria-hidden="true">02</span>优先级与用户故事</h3>
+        <table class="tbl">
+          <caption class="skip">优先级与用户故事</caption>
+          <colgroup><col style="width:12%"><col style="width:21%"><col style="width:67%"></colgroup>
+          <thead>
+            <tr><th scope="col">级别</th><th scope="col">用户想做什么</th><th scope="col">产品行为与取舍</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="级别"><span class="tag">P0</span></td>
+              <td data-label="用户想做什么">确认进度</td>
+              <td data-label="产品行为与取舍">任务卡显示生成、下载、检查三步。已完成的步骤保留时间与回执，刷新后从服务端恢复。</td>
+            </tr>
+            <tr>
+              <td data-label="级别"><span class="tag">P0</span></td>
+              <td data-label="用户想做什么">找回已生成的图片</td>
+              <td data-label="产品行为与取舍">存在有效产物引用且目标文件缺失时，仅重试下载。按钮旁写明“不会再次生成”。</td>
+            </tr>
+            <tr>
+              <td data-label="级别"><span class="tag">P0</span></td>
+              <td data-label="用户想做什么">处理不确定结果</td>
+              <td data-label="产品行为与取舍">缺少生成回执时提供查询。查不到则保留“结果未确认”，禁止自动重发。</td>
+            </tr>
+            <tr>
+              <td data-label="级别"><span class="tag">P0</span></td>
+              <td data-label="用户想做什么">判断能否交付</td>
+              <td data-label="产品行为与取舍">展示文件名、预览、尺寸和检查结论。可标记可用或反馈原因，检查通过不等于用户满意。</td>
+            </tr>
+            <tr>
+              <td data-label="级别"><span class="tag">P1</span></td>
+              <td data-label="用户想做什么">定位历史问题</td>
+              <td data-label="产品行为与取舍">支持按状态筛选及复制脱敏诊断摘要。首版先保证单个任务能恢复。</td>
+            </tr>
+            <tr>
+              <td data-label="级别"><span class="tag muted">暂缓</span></td>
+              <td data-label="用户想做什么">批量重跑</td>
+              <td data-label="产品行为与取舍">多图部分成功、批量费用和并发限制需独立设计。</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="recovery-path" aria-labelledby="recovery-path-title">
+        <h3 id="recovery-path-title"><span class="no" aria-hidden="true">03</span>一次恢复的最短路径</h3>
+        <ol class="flow" aria-label="恢复的最短路径，依次为">
+          <li><span class="flow-no" aria-hidden="true">1</span>下载超时</li>
+          <li><span class="flow-no" aria-hidden="true">2</span>确认已有回执</li>
+          <li><span class="flow-no" aria-hidden="true">3</span>仅重试下载</li>
+          <li><span class="flow-no" aria-hidden="true">4</span>查看预览</li>
+          <li><span class="flow-no" aria-hidden="true">5</span>标记可用</li>
+        </ol>
+        <p>入口位于会话内任务卡。用户离开详情后后台继续执行，回到原会话时展示最新状态。取消只停止后续本地操作，已发出的远端请求可能继续执行。</p>
+      </section>
+
+      <div class="chapter">
+        <p class="chapter-tag">PART 02</p>
+        <h2>异常分支与上线验收</h2>
+        <p class="chapter-dek">交互规则 / 工程约束 / 度量</p>
+        <div class="callout">
+          <p>恢复操作必须回答两个问题：原请求有没有产生结果？这次点击会产生哪些新的操作？</p>
+        </div>
+      </div>
+
+      <section class="sec" id="contract" aria-labelledby="contract-title">
+        <h3 id="contract-title"><span class="no" aria-hidden="true">04</span>状态与操作契约</h3>
+        <table class="tbl">
+          <caption class="skip">状态与操作契约</caption>
+          <colgroup><col style="width:22%"><col style="width:30%"><col style="width:48%"></colgroup>
+          <thead>
+            <tr><th scope="col">当前条件</th><th scope="col">向用户说明</th><th scope="col">允许的动作</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="row-key" data-label="当前条件">等待生成回执超时</td>
+              <td data-label="向用户说明">服务端可能已完成，暂时无法确认</td>
+              <td data-label="允许的动作"><strong>查询原请求</strong>。无查询能力时展示人工核对说明，禁止自动再生成</td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="当前条件">已生成，下载超时</td>
+              <td data-label="向用户说明">结果仍可取回，当前文件未保存</td>
+              <td data-label="允许的动作">检查本地文件及引用有效期，<strong>仅重试下载</strong></td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="当前条件">链接失效</td>
+              <td data-label="向用户说明">原链接不可用，本机尚无有效文件</td>
+              <td data-label="允许的动作">先尝试刷新引用。不可刷新时，提示额外费用，<strong>确认后另建任务</strong></td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="当前条件">本地已有文件</td>
+              <td data-label="向用户说明">已发现同名文件</td>
+              <td data-label="允许的动作">摘要相同则复用，不同则另存。<strong>禁止静默覆盖</strong></td>
+            </tr>
+            <tr>
+              <td class="row-key" data-label="当前条件">检查完成</td>
+              <td data-label="向用户说明">文件可打开，仍需确认内容</td>
+              <td data-label="允许的动作">展示预览与保存信息，<strong>反馈不触发重新生成</strong></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="note"><strong>工程前提</strong>插件需在下载前持久化任务 ID、阶段、产物引用和过期时间。查询与续签取决于供应方能力。按任务与阶段加锁，重复点击返回同一次尝试，迟到响应按尝试编号去重。使用临时文件，校验通过后再写入目标位置。</p>
+      </section>
+
+      <section class="sec" id="acceptance" aria-labelledby="acceptance-title">
+        <h3 id="acceptance-title"><span class="no" aria-hidden="true">05</span>可复现的验收用例</h3>
+        <table class="tbl">
+          <caption class="skip">可复现的验收用例</caption>
+          <colgroup><col style="width:10%"><col style="width:36%"><col style="width:54%"></colgroup>
+          <thead>
+            <tr><th scope="col">编号</th><th scope="col">测试输入</th><th scope="col">通过条件</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-label="编号"><span class="tag t">T1</span></td>
+              <td data-label="测试输入">有效回执，首次下载超时，连续点击两次</td>
+              <td data-label="通过条件">只新增一次下载，生成调用总数仍为 1，显示预览</td>
+            </tr>
+            <tr>
+              <td data-label="编号"><span class="tag t">T2</span></td>
+              <td data-label="测试输入">远端状态未知，查询无结果</td>
+              <td data-label="通过条件">无新增生成请求，可再查或退出，刷新仍保留任务</td>
+            </tr>
+            <tr>
+              <td data-label="编号"><span class="tag t">T3</span></td>
+              <td data-label="测试输入">链接过期且无法刷新，取消费用确认</td>
+              <td data-label="通过条件">不创建新任务，原记录可追溯</td>
+            </tr>
+            <tr>
+              <td data-label="编号"><span class="tag t">T4</span></td>
+              <td data-label="测试输入">重试下载仍超时或用户停止</td>
+              <td data-label="通过条件">保留回执和失败原因，停止后迟到响应不能改写终态</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="sec" id="rollout" aria-labelledby="rollout-title">
+        <h3 id="rollout-title"><span class="no" aria-hidden="true">06</span>试运行与暂停条件</h3>
+        <p>记录任务创建、失败阶段、恢复点击、保存成功和用户反馈，只记录匿名任务 ID、时间、原因码与尝试序号。按任务去重，比较灰度组与原流程组。</p>
+        <div class="callout">
+          <p><span class="label">主指标</span>首次下载失败且有有效引用的任务中，10 分钟内未重新生成并保存成功的比例。先采集一周基线，再按用户随机分组。若确认发生未授权重复生成或文件覆盖，立即关闭恢复入口并排查。</p>
+        </div>
+      </section>
+
+      <footer class="paper-foot">
+        <span>夏遂冬　/　AI 产品设计作品集　·　概念方案　·　2026.12</span>
+        <a href="01-PRD.pdf" target="_blank" rel="noopener">PDF 原件 <span aria-hidden="true">↗</span></a>
+      </footer>
+    </article>
+  </div>
+
+  <nav class="pager" aria-label="文档导航">
+    <a href="index.html">
+      <small><span aria-hidden="true">←</span> 返回</small>
+      <strong>产品案例</strong>
+    </a>
+    <a href="02-Comparison.html">
+      <small>下一篇 · 02</small>
+      <strong>竞品分析<span class="arr" aria-hidden="true">→</span></strong>
+    </a>
+  </nav>
+
+  <footer class="site-foot">
+    <p><a href="../projects/08-agent-recovery.html">项目说明 ↗</a>　/　个人概念设计　/　原型使用模拟数据，调研基于公开研究，尚未开展一手访谈。</p>
+    <p><a class="top" href="#top">回到顶部 ↑</a></p>
+  </footer>
+</div>
+</body>
+</html>

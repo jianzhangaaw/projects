@@ -13,6 +13,6 @@
 
 ## 设计资料
 
-[产品需求文档](https://jianzhangaaw.github.io/projects/ai-pm/01-PRD.pdf) · [竞品分析](https://jianzhangaaw.github.io/projects/ai-pm/02-Comparison.pdf) · [用户调研](https://jianzhangaaw.github.io/projects/ai-pm/03-Research.pdf)
+[产品需求文档](https://jianzhangaaw.github.io/projects/ai-pm/01-PRD.html) · [竞品分析](https://jianzhangaaw.github.io/projects/ai-pm/02-Comparison.html) · [用户调研](https://jianzhangaaw.github.io/projects/ai-pm/03-Research.html)
 
 原型使用 HTML、CSS 与 JavaScript，浏览器打开仓库中的 `site/ai-pm/index.html` 即可离线运行。所有请求与文件均为模拟，用户研究基于公开文献，未开展一手访谈。
